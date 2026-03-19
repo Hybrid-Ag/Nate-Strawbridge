@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hybrid Ag — Manna Farms Client Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg-primary:#0d1117;--bg-secondary:#161b22;--bg-tertiary:#1c2128;--bg-card:#21262d;--border:#30363d;--border-light:#3d444d;--text-primary:#e6edf3;--text-secondary:#8b949e;--text-muted:#6e7681;--accent-green:#3fb950;--accent-green-dim:#238636;--accent-orange:#d29922;--accent-red:#f85149;--accent-blue:#58a6ff;--accent-purple:#bc8cff;--accent-teal:#39d0d8;--accent-yellow:#e3b341;--low-bg:rgba(248,81,73,0.12);--low-text:#f8837b;--ideal-bg:rgba(63,185,80,0.12);--ideal-text:#56d364;--high-bg:rgba(88,166,255,0.12);--high-text:#79c0ff;--font-body:'DM Sans',-apple-system,sans-serif;--font-mono:'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary);line-height:1.5;-webkit-font-smoothing:antialiased}
+.container{max-width:1400px;margin:0 auto;padding:0 24px}
+.site-header{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.header-inner{display:flex;align-items:center;gap:20px}
+.logo-link{display:flex;align-items:center;text-decoration:none}
+.header-nav{margin-left:auto;display:flex;gap:6px}
+.header-nav a{color:var(--text-secondary);text-decoration:none;font-size:13px;font-weight:500;padding:6px 12px;border-radius:6px;transition:all .15s}
+.header-nav a:hover,.header-nav a.active{color:var(--text-primary);background:var(--bg-tertiary)}
+.client-hero{padding:40px 0 24px;border-bottom:1px solid var(--border)}
+.client-badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-green);margin-bottom:8px}
+.client-title{font-size:32px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+.client-meta{color:var(--text-secondary);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.client-meta span{display:flex;align-items:center;gap:4px}
+.meta-dot{color:var(--text-muted)}
+.phenology-note{margin-top:10px;font-size:13px;color:var(--accent-orange);font-style:italic}
+.phenology{padding:24px 0;border-bottom:1px solid var(--border);overflow-x:auto}
+.pheno-grid{display:grid;grid-template-columns:140px repeat(12,1fr);gap:2px;min-width:920px;font-size:12px}
+.pheno-header{background:var(--bg-tertiary);padding:6px 8px;text-align:center;font-weight:600;color:var(--text-secondary);font-size:11px;letter-spacing:.5px;border-radius:4px}
+.pheno-label{padding:8px 10px;font-weight:600;font-size:13px;display:flex;flex-direction:column;justify-content:center}
+.pheno-label small{font-weight:400;color:var(--text-muted);font-size:11px}
+.prod-type{font-size:9px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:2px;width:fit-content}
+.prod-organic{background:rgba(63,185,80,0.15);color:var(--accent-green)}
+.prod-conventional{background:rgba(139,148,158,0.15);color:var(--text-secondary)}
+.pheno-cell{padding:6px 4px;border-radius:4px;text-align:center;font-size:10px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;min-height:34px}
+.pheno-dormant{background:rgba(110,118,129,0.15);color:var(--text-muted)}
+.pheno-bloom{background:rgba(188,140,255,0.2);color:var(--accent-purple)}
+.pheno-growth{background:rgba(63,185,80,0.15);color:var(--accent-green)}
+.pheno-fruit{background:rgba(210,153,34,0.2);color:var(--accent-orange)}
+.pheno-harvest{background:rgba(248,81,73,0.15);color:var(--accent-red)}
+.pheno-flower{background:rgba(188,140,255,0.25);color:var(--accent-purple)}
+.pheno-leafdrop{background:rgba(227,179,65,0.12);color:var(--accent-yellow)}
+.badges{padding:20px 0;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border)}
+.badge{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-secondary);cursor:default;transition:all .15s}
+.badge:hover{border-color:var(--border-light);background:var(--bg-tertiary)}
+.badge-count{font-family:var(--font-mono);font-weight:600;font-size:14px}
+.badge.active{background:var(--accent-green-dim);border-color:var(--accent-green);color:#fff}
+.badge-label{color:var(--text-secondary)}
+.badge.active .badge-label{color:rgba(255,255,255,.85)}
+.timeline-bar{padding:16px 0;border-bottom:1px solid var(--border)}
+.timeline-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;background:var(--bg-tertiary);border:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.timeline-tag .year{color:var(--accent-teal);font-weight:600;font-family:var(--font-mono)}
+.sites-section{padding:32px 0 20px}
+.section-title{font-size:14px;font-weight:500;color:var(--text-secondary);margin-bottom:16px}
+.site-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:24px}
+.site-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:16px 20px;transition:border-color .15s}
+.site-card:hover{border-color:var(--border-light)}
+.site-card-title{font-weight:600;font-size:14px;margin-bottom:4px}
+.site-card-title .label{color:var(--accent-green)}
+.site-card-meta{font-size:12px;color:var(--text-muted);line-height:1.6}
+.data-section{padding:20px 0 40px}
+.data-section h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.data-section .subtitle{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+.table-wrapper{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg-secondary)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:1100px}
+thead th{background:var(--bg-tertiary);padding:10px 12px;text-align:center;font-weight:600;font-size:12px;color:var(--text-secondary);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;letter-spacing:.3px}
+thead th:first-child{text-align:left;position:sticky;z-index:3;left:0;min-width:180px}
+tbody td{padding:8px 12px;text-align:center;border-bottom:1px solid rgba(48,54,61,0.5);font-family:var(--font-mono);font-size:12px;font-weight:500}
+tbody td:first-child{text-align:left;font-family:var(--font-body);font-weight:500;color:var(--text-primary);position:sticky;left:0;background:var(--bg-secondary);z-index:1;font-size:13px}
+tbody tr:hover td{background:rgba(48,54,61,0.3)}
+tbody tr:hover td:first-child{background:var(--bg-tertiary)}
+.cat-row td{background:var(--bg-tertiary)!important;font-family:var(--font-body)!important;font-weight:600!important;color:var(--accent-green)!important;font-size:12px!important;letter-spacing:.5px;text-align:left!important;border-bottom:1px solid var(--border)}
+td.low{color:var(--low-text);background:var(--low-bg)}
+td.ideal{color:var(--ideal-text);background:var(--ideal-bg)}
+td.high{color:var(--high-text);background:var(--high-bg)}
+td.unit-col,th.unit-col{font-family:var(--font-body);color:var(--text-muted);font-size:11px;text-align:center}
+td.desired-col,th.desired-col{font-family:var(--font-body);color:var(--text-muted);font-size:11px;text-align:center}
+.charts-section{padding:32px 0;border-top:1px solid var(--border)}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:20px}
+.chart-card h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.chart-card .chart-subtitle{font-size:11px;color:var(--text-muted);margin-bottom:12px}
+.chart-canvas-wrap{position:relative;height:280px}
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.tab-btn{padding:10px 18px;font-size:13px;font-weight:500;color:var(--text-secondary);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--font-body);white-space:nowrap;transition:all .15s}
+.tab-btn:hover{color:var(--text-primary)}
+.tab-btn.active{color:var(--text-primary);border-bottom-color:var(--accent-green)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.heatmap-wrapper{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg-secondary)}
+.heatmap{min-width:1000px;border-collapse:collapse;font-size:12px;width:100%}
+.heatmap th{padding:8px 6px;font-size:11px;font-weight:600;color:var(--text-secondary);text-align:center;background:var(--bg-tertiary);position:sticky;top:0}
+.heatmap th:first-child{text-align:left;padding-left:14px}
+.heatmap td{padding:7px 6px;text-align:center;font-family:var(--font-mono);font-size:11px;font-weight:600;border-bottom:1px solid rgba(48,54,61,0.4)}
+.heatmap td:first-child{text-align:left;font-family:var(--font-body);font-weight:500;color:var(--text-primary);padding-left:14px;font-size:12px}
+.hm-improving{color:#3fb950}
+.hm-worsening{color:#f85149}
+.hm-neutral{color:var(--text-muted)}
+.hm-na{color:var(--text-muted);font-style:italic;font-weight:400}
+.site-footer{border-top:1px solid var(--border);padding:24px 0;margin-top:40px;font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center}
+@media(max-width:768px){.client-title{font-size:22px}.charts-grid{grid-template-columns:1fr}.site-cards{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:var(--bg-primary)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--border-light)}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+<a href="#" class="logo-link">
+<img src="data:image/png;base64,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" alt="Hybrid Ag" style="height:36px;width:auto">
+</a>
+<nav class="header-nav"><a href="#" class="active">Dashboard</a><a href="#data">Soil Data</a><a href="#trends">Trends</a><a href="#charts">Charts</a></nav>
+</div></header>
+
+<section class="client-hero"><div class="container">
+<div class="client-badge">Client Dashboard</div>
+<h1 class="client-title">Manna Farms — Colignan, Victoria 3496</h1>
+<div class="client-meta">
+<span>Nutrition Agronomist: <strong>Nathan Strawbridge</strong></span>
+<span class="meta-dot">·</span>
+<span>Client: <strong>Keens &amp; Keens Pty Ltd</strong></span>
+<span class="meta-dot">·</span>
+<span>3286 Kulkyne Way, Colignan VIC 3496</span>
+</div>
+<div class="phenology-note">Almond, Avocado &amp; Mango Phenological Stages — Sunraysia, Victoria · Organic &amp; Conventional Production</div>
+</div></section>
+
+<section class="phenology"><div class="container"><div class="pheno-grid">
+<div class="pheno-header"></div>
+<div class="pheno-header">JAN</div><div class="pheno-header">FEB</div><div class="pheno-header">MAR</div><div class="pheno-header">APR</div><div class="pheno-header">MAY</div><div class="pheno-header">JUN</div><div class="pheno-header">JUL</div><div class="pheno-header">AUG</div><div class="pheno-header">SEP</div><div class="pheno-header">OCT</div><div class="pheno-header">NOV</div><div class="pheno-header">DEC</div>
+<div class="pheno-label">Almond<small>Nonpareil</small><span class="prod-type prod-organic">Organic</span></div>
+<div class="pheno-cell pheno-fruit">Hull Split</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-leafdrop">Leaf Fall</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-bloom">Bud Swell</div><div class="pheno-cell pheno-bloom">Bloom</div><div class="pheno-cell pheno-growth">Fruit Set</div><div class="pheno-cell pheno-growth">Nut Fill</div><div class="pheno-cell pheno-growth">Nut Fill</div><div class="pheno-cell pheno-fruit">Shell Hard</div>
+<div class="pheno-label">Avocado<small>CC69 · Hass</small><span class="prod-type prod-organic">Organic</span></div>
+<div class="pheno-cell pheno-fruit">Fruit Dev</div><div class="pheno-cell pheno-fruit">Fruit Dev</div><div class="pheno-cell pheno-fruit">Fruit Dev</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-bloom">Harvest/Bloom</div><div class="pheno-cell pheno-bloom">Harvest/Bloom</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-growth">Fruit Set</div>
+<div class="pheno-label">Mango<small>Morpung Ave</small><span class="prod-type prod-conventional">Conventional</span></div>
+<div class="pheno-cell pheno-fruit">Fruit Dev</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-harvest">Harvest</div><div class="pheno-cell pheno-leafdrop">Post-Harvest</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-dormant">Dormant</div><div class="pheno-cell pheno-flower">Pre-Flower</div><div class="pheno-cell pheno-bloom">Flowering</div><div class="pheno-cell pheno-growth">Fruit Set</div><div class="pheno-cell pheno-growth">Fruit Dev</div><div class="pheno-cell pheno-fruit">Fruit Dev</div>
+</div></div></section>
+
+<div class="badges container">
+<div class="badge active"><span class="badge-count">39</span><span class="badge-label">Samples Soil</span></div>
+<div class="badge"><span class="badge-count">0</span><span class="badge-label">Samples Sap</span></div>
+<div class="badge"><span class="badge-count">0</span><span class="badge-label">Samples Water</span></div>
+<div class="badge"><span class="badge-count">0</span><span class="badge-label">Samples Tissue</span></div>
+<div class="badge"><span class="badge-count">19</span><span class="badge-label">Blocks</span></div>
+<div class="badge"><span class="badge-count">3</span><span class="badge-label">Crops</span></div>
+<div class="badge"><span class="badge-count">0</span><span class="badge-label">Active Trials</span></div>
+</div>
+
+<div class="timeline-bar container"><div class="timeline-tag"><span class="year">2024–2026</span><span>(3 SEASONS)</span><span>Overview &amp; Timeline</span></div></div>
+
+<section class="sites-section container" id="data">
+<div class="section-title">Imported Hybrid Ag Soil Data · 39 Samples · 3 Seasons · Colignan VIC 3496</div>
+<div class="site-cards">
+<div class="site-card"><div class="site-card-title"><span class="label">CC BLOCKS</span> — CC32, CC50, CC60</div><div class="site-card-meta">Crop: Almond (Nonpareil) · Organic · CEC: 5.66–11.72<br>Depth: 0–15cm · Sandy loam to loam</div></div>
+<div class="site-card"><div class="site-card-title"><span class="label">CC69</span> — Avocado Block</div><div class="site-card-meta">Crop: Avocado · Organic · CEC: 5.75<br>Depth: 0–15cm · Elevated Na (2.95% BS)</div></div>
+<div class="site-card"><div class="site-card-title"><span class="label">KU BLOCKS</span> — KU21, KU23, KU27</div><div class="site-card-meta">Crop: Almond (Nonpareil) · Organic · CEC: 4.00–9.01<br>Depth: 0–15cm · Light sandy profiles</div></div>
+<div class="site-card"><div class="site-card-title"><span class="label">NA BLOCKS</span> — NA03, NA08, NA12</div><div class="site-card-meta">Crop: Almond (Nonpareil) · Organic · CEC: 4.04–4.39<br>Depth: 0–15cm · Lowest CEC / lightest soils</div></div>
+<div class="site-card"><div class="site-card-title"><span class="label">MORPUNG AVE</span> — Mango Block</div><div class="site-card-meta">Crop: Mango · Conventional · CEC: 9.43<br>Depth: 0–15cm · Ca excess (77.4% BS), Mg deficient</div></div>
+<div class="site-card"><div class="site-card-title"><span class="label">COL BLOCKS</span> — COL09 (Historical)</div><div class="site-card-meta">Crop: Almond · Sampled 2024–2025 only<br>Depth: 0–15cm · Limited trend data</div></div>
+</div></section>
+
+<section class="data-section container"><h2>Complete Lab Results — Side-by-Side Comparison</h2>
+<div class="subtitle">Latest sample per block · February 2026 · Colour: <span style="color:var(--low-text)">Low</span> · <span style="color:var(--ideal-text)">Ideal</span> · <span style="color:var(--high-text)">High</span></div>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th class="unit-col">Unit</th><th class="desired-col">Desired</th><th>CC32</th><th>CC50</th><th>CC60</th><th>CC69</th><th>KU21</th><th>KU23</th><th>KU27</th><th>NA08</th><th>NA12</th><th>Morpung</th></tr></thead><tbody id="main-table-body"></tbody></table></div></section>
+
+<section class="data-section container" id="trends"><h2>Direction of Change — First → Latest Sample</h2>
+<div class="subtitle">Colour reflects whether values moved <em>toward</em> <span style="color:var(--accent-green)">● ideal</span> or <em>away from</em> <span style="color:var(--accent-red)">● ideal</span> — context-aware, not simply up/down</div>
+<div class="heatmap-wrapper"><table class="heatmap" id="heatmap-table"></table></div></section>
+
+<section class="charts-section container" id="charts"><h2 style="font-size:20px;font-weight:600;margin-bottom:4px">3-Year Trend Charts</h2>
+<div class="subtitle" style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Key parameters · Green shading = ideal range</div>
+<div class="tab-bar" id="chart-tabs">
+<button class="tab-btn active" data-tab="tab-health">Soil Health</button>
+<button class="tab-btn" data-tab="tab-traces">Trace Elements</button>
+<button class="tab-btn" data-tab="tab-base">Base Saturation</button>
+<button class="tab-btn" data-tab="tab-np">N &amp; P</button>
+<button class="tab-btn" data-tab="tab-solution">Soil Solution</button>
+</div>
+<div class="tab-panel active" id="tab-health"><div class="charts-grid">
+<div class="chart-card"><h3>pH (H₂O)</h3><div class="chart-subtitle">Desired: 6.0–7.5</div><div class="chart-canvas-wrap"><canvas id="chart-ph"></canvas></div></div>
+<div class="chart-card"><h3>EC (mS/cm)</h3><div class="chart-subtitle">Desired: 0.2–0.6</div><div class="chart-canvas-wrap"><canvas id="chart-ec"></canvas></div></div>
+<div class="chart-card"><h3>Organic Carbon (%)</h3><div class="chart-subtitle">Desired: 2.0–5.0</div><div class="chart-canvas-wrap"><canvas id="chart-oc"></canvas></div></div>
+<div class="chart-card"><h3>CEC (meq/100g)</h3><div class="chart-subtitle">Higher = better holding capacity</div><div class="chart-canvas-wrap"><canvas id="chart-cec"></canvas></div></div>
+</div></div>
+<div class="tab-panel" id="tab-traces"><div class="charts-grid">
+<div class="chart-card"><h3>Sulphur (ppm)</h3><div class="chart-subtitle">Desired: 20–40</div><div class="chart-canvas-wrap"><canvas id="chart-s"></canvas></div></div>
+<div class="chart-card"><h3>Iron (ppm)</h3><div class="chart-subtitle">Desired: 40–200</div><div class="chart-canvas-wrap"><canvas id="chart-fe"></canvas></div></div>
+<div class="chart-card"><h3>Manganese (ppm)</h3><div class="chart-subtitle">Desired: 20–50</div><div class="chart-canvas-wrap"><canvas id="chart-mn"></canvas></div></div>
+<div class="chart-card"><h3>Boron (ppm)</h3><div class="chart-subtitle">Desired: 1–3</div><div class="chart-canvas-wrap"><canvas id="chart-b"></canvas></div></div>
+<div class="chart-card"><h3>Copper (ppm)</h3><div class="chart-subtitle">Desired: 2–7</div><div class="chart-canvas-wrap"><canvas id="chart-cu"></canvas></div></div>
+<div class="chart-card"><h3>Zinc (ppm)</h3><div class="chart-subtitle">Desired: 5–10</div><div class="chart-canvas-wrap"><canvas id="chart-zn"></canvas></div></div>
+</div></div>
+<div class="tab-panel" id="tab-base"><div class="charts-grid">
+<div class="chart-card"><h3>Calcium BS (%)</h3><div class="chart-subtitle">Desired: 60–70%</div><div class="chart-canvas-wrap"><canvas id="chart-ca-bs"></canvas></div></div>
+<div class="chart-card"><h3>Magnesium BS (%)</h3><div class="chart-subtitle">Desired: 12–18%</div><div class="chart-canvas-wrap"><canvas id="chart-mg-bs"></canvas></div></div>
+<div class="chart-card"><h3>Potassium BS (%)</h3><div class="chart-subtitle">Desired: 4–7%</div><div class="chart-canvas-wrap"><canvas id="chart-k-bs"></canvas></div></div>
+<div class="chart-card"><h3>Sodium BS (%)</h3><div class="chart-subtitle">Desired: 0.5–1.5%</div><div class="chart-canvas-wrap"><canvas id="chart-na-bs"></canvas></div></div>
+</div></div>
+<div class="tab-panel" id="tab-np"><div class="charts-grid">
+<div class="chart-card"><h3>Nitrate-N (ppm)</h3><div class="chart-subtitle">Desired: 10–20</div><div class="chart-canvas-wrap"><canvas id="chart-no3"></canvas></div></div>
+<div class="chart-card"><h3>Phosphorus Colwell (ppm)</h3><div class="chart-subtitle">Desired: 40–60</div><div class="chart-canvas-wrap"><canvas id="chart-p"></canvas></div></div>
+</div></div>
+<div class="tab-panel" id="tab-solution"><div class="charts-grid">
+<div class="chart-card"><h3>Solution Ca (meq/L)</h3><div class="chart-subtitle">Desired: 3.05–8.91</div><div class="chart-canvas-wrap"><canvas id="chart-sol-ca"></canvas></div></div>
+<div class="chart-card"><h3>Solution Mg (meq/L)</h3><div class="chart-subtitle">Desired: 1.8–4.4</div><div class="chart-canvas-wrap"><canvas id="chart-sol-mg"></canvas></div></div>
+<div class="chart-card"><h3>Solution K (meq/L)</h3><div class="chart-subtitle">Desired: 0.76–2.2</div><div class="chart-canvas-wrap"><canvas id="chart-sol-k"></canvas></div></div>
+<div class="chart-card"><h3>Solution Na (meq/L)</h3><div class="chart-subtitle">Desired: 0.8–3.2</div><div class="chart-canvas-wrap"><canvas id="chart-sol-na"></canvas></div></div>
+</div></div>
+</section>
+
+<footer class="site-footer container"><span>Hybrid Ag — Soil Analysis Dashboard · Data is confidential</span><span>Analysis by NATA-accredited laboratories · ANSIS standards</span></footer>
+
+<script>
+const blocks=['CC32','CC50','CC60','CC69','KU21','KU23','KU27','NA08','NA12','Morpung Ave'];
+
+// Latest data — verified from Feb 2026 PDFs
+const L={CC32:{crop:'Almond',CEC:11.72,TEC:12.09,pH:8.20,EC:0.12,OC:0.53,CaMg:3.87,NO3:9,NH4:1,P:65,TP:284.1,Ca:1664,Mg:258,K:433,Na:23,Cl:14,S:2.6,B:0.99,Fe:8.5,Mn:8.18,Cu:12.11,Zn:6.18,CaBS:68.82,MgBS:17.78,KBS:9.18,NaBS:0.83,SolCa:1.85,SolMg:0.95,SolK:0.97,SolNa:0.76},CC50:{crop:'Almond',CEC:5.66,TEC:5.89,pH:7.40,EC:0.04,OC:0.45,CaMg:3.01,NO3:3,NH4:0,P:30,TP:160.6,Ca:776,Mg:155,K:152,Na:14,Cl:8,S:1.6,B:0.47,Fe:12,Mn:4.36,Cu:14.35,Zn:8.11,CaBS:65.87,MgBS:21.90,KBS:6.62,NaBS:1.02,SolCa:1.07,SolMg:1.08,SolK:0.67,SolNa:0.49},CC60:{crop:'Almond',CEC:7.24,TEC:7.49,pH:8.00,EC:0.13,OC:0.48,CaMg:3.51,NO3:8,NH4:1,P:26,TP:170.2,Ca:1018,Mg:174,K:234,Na:16,Cl:11,S:1.9,B:0.59,Fe:11.5,Mn:9.06,Cu:15.43,Zn:10.61,CaBS:67.96,MgBS:19.36,KBS:8.01,NaBS:0.93,SolCa:1.40,SolMg:0.83,SolK:0.53,SolNa:0.75},CC69:{crop:'Avocado',CEC:5.75,TEC:6.11,pH:6.90,EC:0.11,OC:0.55,CaMg:3.07,NO3:15,NH4:3,P:37,TP:193.4,Ca:762,Mg:149,K:183,Na:41,Cl:25,S:10.9,B:0.67,Fe:30.8,Mn:4.23,Cu:3.73,Zn:6.76,CaBS:62.36,MgBS:20.29,KBS:7.69,NaBS:2.95,SolCa:2.35,SolMg:1.59,SolK:1.32,SolNa:1.83},KU21:{crop:'Almond',CEC:9.01,TEC:9.29,pH:8.30,EC:0.10,OC:0.45,CaMg:4.14,NO3:3,NH4:0,P:37,TP:208.9,Ca:1308,Mg:190,K:300,Na:18,Cl:8,S:1.8,B:0.77,Fe:6.6,Mn:6.49,Cu:7.69,Zn:4.23,CaBS:70.40,MgBS:17.01,KBS:8.29,NaBS:0.86,SolCa:2.02,SolMg:1.05,SolK:0.79,SolNa:0.73},KU23:{crop:'Almond',CEC:4.00,TEC:4.16,pH:7.50,EC:0.04,OC:0.31,CaMg:3.36,NO3:1,NH4:0,P:30,TP:104.8,Ca:538,Mg:96,K:160,Na:12,Cl:8,S:1.2,B:0.42,Fe:8,Mn:3.58,Cu:7.20,Zn:6.66,CaBS:64.66,MgBS:19.23,KBS:9.86,NaBS:1.20,SolCa:1.11,SolMg:0.98,SolK:0.84,SolNa:0.50},KU27:{crop:'Almond',CEC:6.55,TEC:6.75,pH:8.30,EC:0.09,OC:0.33,CaMg:4.86,NO3:3,NH4:0,P:31,TP:127.7,Ca:992,Mg:122,K:183,Na:12,Cl:7,S:1.4,B:0.47,Fe:8.7,Mn:2.67,Cu:9.01,Zn:9.0,CaBS:73.48,MgBS:15.11,KBS:6.96,NaBS:0.74,SolCa:1.28,SolMg:0.84,SolK:0.68,SolNa:0.41},NA08:{crop:'Almond',CEC:4.04,TEC:4.37,pH:6.80,EC:0.04,OC:0.37,CaMg:3.38,NO3:5,NH4:0,P:27,TP:160.7,Ca:548,Mg:97,K:160,Na:12,Cl:9,S:1.2,B:0.32,Fe:17.7,Mn:4.95,Cu:7.84,Zn:18.26,CaBS:62.70,MgBS:18.54,KBS:9.38,NaBS:1.14,SolCa:0.81,SolMg:0.82,SolK:0.75,SolNa:0.64},NA12:{crop:'Almond',CEC:4.39,TEC:4.59,pH:7.00,EC:0.04,OC:0.41,CaMg:2.87,NO3:4,NH4:2,P:43,TP:183.9,Ca:574,Mg:120,K:164,Na:12,Cl:9,S:1.1,B:0.33,Fe:12.8,Mn:4.83,Cu:11.02,Zn:11.89,CaBS:62.53,MgBS:21.79,KBS:9.15,NaBS:1.09,SolCa:0.89,SolMg:1.13,SolK:0.95,SolNa:0.41},'Morpung Ave':{crop:'Mango',CEC:9.43,TEC:9.75,pH:8.00,EC:0.14,OC:0.53,CaMg:7.95,NO3:7,NH4:1,P:95,TP:309.6,Ca:1510,Mg:114,K:316,Na:16,Cl:10,S:7.6,B:0.94,Fe:20.9,Mn:4.62,Cu:11.98,Zn:6.25,CaBS:77.44,MgBS:9.74,KBS:8.31,NaBS:0.72,SolCa:2.35,SolMg:1.26,SolK:1.06,SolNa:1.00}};
+
+const IR={pH:[6,7.5],EC:[0.2,0.6],OC:[2,5],CEC:[5,25],CaMg:[3.5,5.5],NO3:[10,20],NH4:[10,20],P:[40,60],Cl:[26,75],S:[20,40],B:[1,3],Fe:[40,200],Mn:[20,50],Cu:[2,7],Zn:[5,10],CaBS:[60,70],MgBS:[12,18],KBS:[4,7],NaBS:[0.5,1.5],SolCa:[3.05,8.91],SolMg:[1.8,4.4],SolK:[0.76,2.2],SolNa:[0.8,3.2]};
+function gc(k,v){const r=IR[k];if(!r||v==null)return'';if(v<r[0])return'low';if(v>r[1])return'high';return'ideal'}
+function fm(v,k){if(v==null)return'\u2014';if(['Ca','Mg','K','Na','Cl','TP'].includes(k))return v.toFixed(0);if(v>=100)return v.toFixed(0);if(v>=10)return v.toFixed(1);return v.toFixed(2)}
+
+const TR=[{cat:'Soil Properties'},{key:'CEC',label:'CEC',unit:'meq/100g',desired:'5\u201325'},{key:'TEC',label:'TEC',unit:'meq/100g',desired:'\u2014'},{key:'pH',label:'pH (H\u2082O)',unit:'pH',desired:'6.0\u20137.5'},{key:'EC',label:'Conductivity (EC)',unit:'mS/cm',desired:'0.2\u20130.6'},{key:'OC',label:'Organic Carbon',unit:'%',desired:'2.0\u20135.0'},{key:'CaMg',label:'Ca:Mg Ratio',unit:':1',desired:'3.5\u20135.5'},{cat:'Nitrogen & Phosphorus'},{key:'NO3',label:'Nitrate Nitrogen',unit:'ppm',desired:'10\u201320'},{key:'NH4',label:'Ammonium Nitrogen',unit:'ppm',desired:'10\u201320'},{key:'P',label:'Phosphorus (Colwell)',unit:'ppm',desired:'40\u201360'},{key:'TP',label:'Total Phosphorus',unit:'ppm',desired:'\u2014'},{cat:'Major Cations (ppm)'},{key:'Ca',label:'Calcium',unit:'ppm',desired:'Varies'},{key:'Mg',label:'Magnesium',unit:'ppm',desired:'Varies'},{key:'K',label:'Potassium',unit:'ppm',desired:'Varies'},{key:'Na',label:'Sodium',unit:'ppm',desired:'Varies'},{key:'Cl',label:'Chlorides',unit:'ppm',desired:'26\u201375'},{cat:'Trace Elements'},{key:'S',label:'Sulphur',unit:'ppm',desired:'20\u201340'},{key:'B',label:'Boron',unit:'ppm',desired:'1\u20133'},{key:'Fe',label:'Iron',unit:'ppm',desired:'40\u2013200'},{key:'Mn',label:'Manganese',unit:'ppm',desired:'20\u201350'},{key:'Cu',label:'Copper',unit:'ppm',desired:'2\u20137'},{key:'Zn',label:'Zinc',unit:'ppm',desired:'5\u201310'},{cat:'Base Saturation (%)'},{key:'CaBS',label:'Calcium',unit:'%',desired:'60\u201370'},{key:'MgBS',label:'Magnesium',unit:'%',desired:'12\u201318'},{key:'KBS',label:'Potassium',unit:'%',desired:'4\u20137'},{key:'NaBS',label:'Sodium',unit:'%',desired:'0.5\u20131.5'},{cat:'Soil Solution (meq/L)'},{key:'SolCa',label:'Calcium',unit:'meq/L',desired:'3.05\u20138.91'},{key:'SolMg',label:'Magnesium',unit:'meq/L',desired:'1.8\u20134.4'},{key:'SolK',label:'Potassium',unit:'meq/L',desired:'0.76\u20132.2'},{key:'SolNa',label:'Sodium',unit:'meq/L',desired:'0.8\u20133.2'}];
+const tb=document.getElementById('main-table-body');
+TR.forEach(r=>{const tr=document.createElement('tr');if(r.cat){tr.className='cat-row';tr.innerHTML='<td colspan="'+(blocks.length+3)+'">'+r.cat+'</td>'}else{let c='<td>'+r.label+'</td><td class="unit-col">'+r.unit+'</td><td class="desired-col">'+r.desired+'</td>';blocks.forEach(b=>{const v=L[b]?.[r.key];c+='<td class="'+gc(r.key,v)+'">'+fm(v,r.key)+'</td>'});tr.innerHTML=c}tb.appendChild(tr)});
+
+// ═══ HEATMAP — pH & CEC removed, all data from CSV ═══
+function dfi(v,lo,hi){if(v<lo)return lo-v;if(v>hi)return v-hi;return 0}
+
+const HP=[
+  {key:'EC',label:'EC'},{key:'OC',label:'OC'},
+  {key:'S',label:'S'},{key:'Fe',label:'Fe'},{key:'Mn',label:'Mn'},{key:'B',label:'B'},
+  {key:'Cu',label:'Cu'},{key:'Zn',label:'Zn'},
+  {key:'CaBS',label:'Ca%'},{key:'MgBS',label:'Mg%'},{key:'KBS',label:'K%'},{key:'NaBS',label:'Na%'},
+  {key:'NO3',label:'NO\u2083-N'},{key:'P',label:'P(Col)'},
+  {key:'SolCa',label:'Sol Ca'},{key:'SolMg',label:'Sol Mg'}
+];
+
+// First data — extracted from CSV (earliest sample per block)
+const FD={
+  CC32:{EC:0.11,OC:0.69,S:2.4,Fe:8.2,Mn:4.52,B:0.84,Cu:9.76,Zn:6.5,CaBS:72.12,MgBS:14.94,KBS:9.03,NaBS:0.6,NO3:7,P:48,SolCa:2.41,SolMg:1.31},
+  CC50:{EC:0.05,OC:0.38,S:1.4,Fe:9.8,Mn:2.68,B:0.49,Cu:10.74,Zn:7.37,CaBS:61.73,MgBS:24.15,KBS:7.74,NaBS:1.59,NO3:4,P:21,SolCa:1.03,SolMg:0.88},
+  CC60:{EC:0.11,OC:0.94,S:2.2,Fe:11.3,Mn:7.94,B:1.14,Cu:14.12,Zn:9.36,CaBS:71.16,MgBS:17.64,KBS:7.04,NaBS:1.04,NO3:3,P:44,SolCa:1.96,SolMg:0.84},
+  CC69:{EC:0.06,OC:0.63,S:4.1,Fe:21.0,Mn:2.52,B:0.46,Cu:3.13,Zn:5.08,CaBS:63.91,MgBS:22.93,KBS:7.01,NaBS:1.27,NO3:9,P:31,SolCa:2.94,SolMg:2.71},
+  KU21:{EC:0.10,OC:0.52,S:1.5,Fe:5.6,Mn:5.85,B:0.82,Cu:5.84,Zn:3.71,CaBS:70.32,MgBS:17.71,KBS:8.15,NaBS:0.70,NO3:3,P:37,SolCa:2.59,SolMg:1.34},
+  KU23:{EC:0.07,OC:0.42,S:1.2,Fe:5.7,Mn:3.59,B:0.42,Cu:6.22,Zn:6.36,CaBS:69.64,MgBS:18.60,KBS:7.59,NaBS:0.76,NO3:3,P:29,SolCa:1.90,SolMg:1.27},
+  KU27:{EC:0.07,OC:0.41,S:1.0,Fe:11.3,Mn:3.36,B:0.47,Cu:7.21,Zn:5.97,CaBS:63.64,MgBS:19.96,KBS:10.42,NaBS:1.33,NO3:5,P:34,SolCa:1.75,SolMg:1.19},
+  NA08:{EC:0.12,OC:1.03,S:2.8,Fe:13.7,Mn:4.94,B:1.33,Cu:13.77,Zn:19.86,CaBS:73.60,MgBS:14.90,KBS:7.48,NaBS:0.94,NO3:5,P:58,SolCa:1.91,SolMg:0.89},
+  NA12:{EC:0.06,OC:0.62,S:1.9,Fe:16.4,Mn:4.16,B:0.55,Cu:10.03,Zn:12.31,CaBS:57.09,MgBS:25.93,KBS:11.38,NaBS:1.49,NO3:6,P:47,SolCa:0.90,SolMg:0.87},
+  'Morpung Ave':{EC:0.13,OC:0.47,S:5.5,Fe:12.2,Mn:2.69,B:0.96,Cu:6.27,Zn:4.76,CaBS:75.09,MgBS:12.45,KBS:7.92,NaBS:0.88,NO3:16,P:57,SolCa:2.74,SolMg:1.01}
+};
+
+const ht=document.getElementById('heatmap-table');
+let hh='<thead><tr><th>Block</th>';
+HP.forEach(p=>hh+='<th>'+p.label+'</th>');
+hh+='</tr></thead><tbody>';
+
+blocks.forEach(b=>{
+  const f=FD[b],l=L[b];
+  if(!f||!l)return;
+  let row='<tr><td>'+b+'</td>';
+  HP.forEach(p=>{
+    const fv=f[p.key],lv=l[p.key];
+    if(fv==null||lv==null||fv===0){row+='<td class="hm-na">\u2014</td>';return}
+    const pct=((lv-fv)/Math.abs(fv))*100;
+    const rng=IR[p.key];
+    let cls,bg;
+    // All heatmap params have ideal ranges now (pH and CEC removed)
+    const d1=dfi(fv,rng[0],rng[1]);
+    const d2=dfi(lv,rng[0],rng[1]);
+    const span=rng[1]-rng[0];
+    // Threshold: if distance change < 2% of range span, call it neutral
+    if(Math.abs(d1-d2)<0.02*span){
+      cls='hm-neutral';bg='transparent';
+    }else if(d2<d1){
+      // Moved closer to ideal = improving
+      cls='hm-improving';
+      const intensity=Math.min((d1-d2)/(span*0.5),0.35);
+      bg='rgba(63,185,80,'+intensity.toFixed(2)+')';
+    }else{
+      // Moved further from ideal = worsening
+      cls='hm-worsening';
+      const intensity=Math.min((d2-d1)/(span*0.5),0.35);
+      bg='rgba(248,81,73,'+intensity.toFixed(2)+')';
+    }
+    row+='<td class="'+cls+'" style="background:'+bg+'">'+(pct>0?'+':'')+pct.toFixed(0)+'%</td>';
+  });
+  row+='</tr>';
+  hh+=row;
+});
+hh+='</tbody>';
+ht.innerHTML=hh;
+
+// ═══ TREND CHARTS — all data from CSV ═══
+const TD={"CC32":{"Mar 2025":{"pH":8.5,"EC":0.11,"OC":0.69,"CEC":9.69,"NO3":7,"P":48,"S":2.4,"B":0.84,"Fe":8.2,"Cu":9.76,"Mn":4.52,"Zn":6.5,"CaBS":72.12,"MgBS":14.94,"KBS":9.03,"NaBS":0.6,"SolCa":2.41,"SolMg":1.31,"SolK":1.23,"SolNa":1.0},"Feb 2026":{"pH":8.2,"EC":0.12,"OC":0.53,"CEC":11.72,"NO3":9,"P":65,"S":2.6,"B":0.99,"Fe":8.5,"Cu":12.11,"Mn":8.18,"Zn":6.18,"CaBS":68.82,"MgBS":17.78,"KBS":9.18,"NaBS":0.83,"SolCa":1.85,"SolMg":0.95,"SolK":0.97,"SolNa":0.76}},"CC50":{"Apr 2024":{"pH":7.5,"EC":0.05,"OC":0.38,"CEC":4.22,"NO3":4,"P":21,"S":1.4,"B":0.49,"Fe":9.8,"Cu":10.74,"Mn":2.68,"Zn":7.37,"CaBS":61.73,"MgBS":24.15,"KBS":7.74,"NaBS":1.59,"SolCa":1.03,"SolMg":0.88,"SolK":0.62,"SolNa":0.72},"Mar 2025":{"pH":7.2,"EC":0.04,"OC":0.43,"CEC":4.66,"NO3":2,"P":31,"S":1.2,"B":0.4,"Fe":12.4,"Cu":10.84,"Mn":4.66,"Zn":5.67,"CaBS":63.79,"MgBS":22.22,"KBS":8.23,"NaBS":1.03,"SolCa":1.49,"SolMg":1.97,"SolK":1.42,"SolNa":0.9},"Feb 2026":{"pH":7.4,"EC":0.04,"OC":0.45,"CEC":5.66,"NO3":3,"P":30,"S":1.6,"B":0.47,"Fe":12,"Cu":14.35,"Mn":4.36,"Zn":8.11,"CaBS":65.87,"MgBS":21.9,"KBS":6.62,"NaBS":1.02,"SolCa":1.07,"SolMg":1.08,"SolK":0.67,"SolNa":0.49}},"CC60":{"Apr 2024":{"pH":8.5,"EC":0.11,"OC":0.94,"CEC":11.19,"NO3":3,"P":44,"S":2.2,"B":1.14,"Fe":11.3,"Cu":14.12,"Mn":7.94,"Zn":9.36,"CaBS":71.16,"MgBS":17.64,"KBS":7.04,"NaBS":1.04,"SolCa":1.96,"SolMg":0.84,"SolK":0.63,"SolNa":0.94},"Mar 2025":{"pH":8.3,"EC":0.12,"OC":0.7,"CEC":9.94,"NO3":4,"P":43,"S":2.0,"B":0.66,"Fe":9.6,"Cu":12.2,"Mn":5.87,"Zn":9.46,"CaBS":74.24,"MgBS":14.15,"KBS":7.71,"NaBS":0.59,"SolCa":2.69,"SolMg":1.24,"SolK":1.02,"SolNa":1.17},"Feb 2026":{"pH":8.0,"EC":0.13,"OC":0.48,"CEC":7.24,"NO3":8,"P":26,"S":1.9,"B":0.59,"Fe":11.5,"Cu":15.43,"Mn":9.06,"Zn":10.61,"CaBS":67.96,"MgBS":19.36,"KBS":8.01,"NaBS":0.93,"SolCa":1.4,"SolMg":0.83,"SolK":0.53,"SolNa":0.75}},"CC69":{"Mar 2025":{"pH":7.0,"EC":0.06,"OC":0.63,"CEC":4.51,"NO3":9,"P":31,"S":4.1,"B":0.46,"Fe":21,"Cu":3.13,"Mn":2.52,"Zn":5.08,"CaBS":63.91,"MgBS":22.93,"KBS":7.01,"NaBS":1.27,"SolCa":2.94,"SolMg":2.71,"SolK":1.71,"SolNa":1.08},"Feb 2026":{"pH":6.9,"EC":0.11,"OC":0.55,"CEC":5.75,"NO3":15,"P":37,"S":10.9,"B":0.67,"Fe":30.8,"Cu":3.73,"Mn":4.23,"Zn":6.76,"CaBS":62.36,"MgBS":20.29,"KBS":7.69,"NaBS":2.95,"SolCa":2.35,"SolMg":1.59,"SolK":1.32,"SolNa":1.83}},"KU21":{"Mar 2025":{"pH":8.5,"EC":0.1,"OC":0.52,"CEC":9.66,"NO3":3,"P":37,"S":1.5,"B":0.82,"Fe":5.6,"Cu":5.84,"Mn":5.85,"Zn":3.71,"CaBS":70.32,"MgBS":17.71,"KBS":8.15,"NaBS":0.7,"SolCa":2.59,"SolMg":1.34,"SolK":0.85,"SolNa":0.91},"Feb 2026":{"pH":8.3,"EC":0.1,"OC":0.45,"CEC":9.01,"NO3":3,"P":37,"S":1.8,"B":0.77,"Fe":6.6,"Cu":7.69,"Mn":6.49,"Zn":4.23,"CaBS":70.4,"MgBS":17.01,"KBS":8.29,"NaBS":0.86,"SolCa":2.02,"SolMg":1.05,"SolK":0.79,"SolNa":0.73}},"KU23":{"Mar 2025":{"pH":8.3,"EC":0.07,"OC":0.42,"CEC":5.11,"NO3":3,"P":29,"S":1.2,"B":0.42,"Fe":5.7,"Cu":6.22,"Mn":3.59,"Zn":6.36,"CaBS":69.64,"MgBS":18.6,"KBS":7.59,"NaBS":0.76,"SolCa":1.9,"SolMg":1.27,"SolK":0.97,"SolNa":0.63},"Feb 2026":{"pH":7.5,"EC":0.04,"OC":0.31,"CEC":4.0,"NO3":1,"P":30,"S":1.2,"B":0.42,"Fe":8,"Cu":7.2,"Mn":3.58,"Zn":6.66,"CaBS":64.66,"MgBS":19.23,"KBS":9.86,"NaBS":1.2,"SolCa":1.11,"SolMg":0.98,"SolK":0.84,"SolNa":0.5}},"KU27":{"Mar 2025":{"pH":7.8,"EC":0.07,"OC":0.41,"CEC":4.35,"NO3":5,"P":34,"S":1.0,"B":0.47,"Fe":11.3,"Cu":7.21,"Mn":3.36,"Zn":5.97,"CaBS":63.64,"MgBS":19.96,"KBS":10.42,"NaBS":1.33,"SolCa":1.75,"SolMg":1.19,"SolK":1.41,"SolNa":0.84},"Feb 2026":{"pH":8.3,"EC":0.09,"OC":0.33,"CEC":6.55,"NO3":3,"P":31,"S":1.4,"B":0.47,"Fe":8.7,"Cu":9.01,"Mn":2.67,"Zn":9,"CaBS":73.48,"MgBS":15.11,"KBS":6.96,"NaBS":0.74,"SolCa":1.28,"SolMg":0.84,"SolK":0.68,"SolNa":0.41}},"NA08":{"Apr 2024":{"pH":8.4,"EC":0.12,"OC":1.03,"CEC":15.45,"NO3":5,"P":58,"S":2.8,"B":1.33,"Fe":13.7,"Cu":13.77,"Mn":4.94,"Zn":19.86,"CaBS":73.6,"MgBS":14.9,"KBS":7.48,"NaBS":0.94,"SolCa":1.91,"SolMg":0.89,"SolK":0.72,"SolNa":1.07},"Mar 2025":{"pH":7.1,"EC":0.03,"OC":0.32,"CEC":3.38,"NO3":2,"P":15,"S":1.1,"B":0.34,"Fe":12,"Cu":4.82,"Mn":4.05,"Zn":10.38,"CaBS":61.47,"MgBS":23.51,"KBS":8.22,"NaBS":1.42,"SolCa":1.45,"SolMg":2.03,"SolK":1.43,"SolNa":1.1},"Feb 2026":{"pH":6.8,"EC":0.04,"OC":0.37,"CEC":4.04,"NO3":5,"P":27,"S":1.2,"B":0.32,"Fe":17.7,"Cu":7.84,"Mn":4.95,"Zn":18.26,"CaBS":62.7,"MgBS":18.54,"KBS":9.38,"NaBS":1.14,"SolCa":0.81,"SolMg":0.82,"SolK":0.75,"SolNa":0.64}},"NA12":{"Apr 2024":{"pH":7.7,"EC":0.06,"OC":0.62,"CEC":5.17,"NO3":6,"P":47,"S":1.9,"B":0.55,"Fe":16.4,"Cu":10.03,"Mn":4.16,"Zn":12.31,"CaBS":57.09,"MgBS":25.93,"KBS":11.38,"NaBS":1.49,"SolCa":0.9,"SolMg":0.87,"SolK":1.14,"SolNa":0.87},"Mar 2025":{"pH":7.9,"EC":0.08,"OC":0.35,"CEC":4.78,"NO3":5,"P":50,"S":1.5,"B":0.57,"Fe":10.1,"Cu":9.17,"Mn":2.9,"Zn":9.68,"CaBS":64.65,"MgBS":20.4,"KBS":9.49,"NaBS":1.21,"SolCa":1.73,"SolMg":2.02,"SolK":1.76,"SolNa":1.32},"Feb 2026":{"pH":7.0,"EC":0.04,"OC":0.41,"CEC":4.39,"NO3":4,"P":43,"S":1.1,"B":0.33,"Fe":12.8,"Cu":11.02,"Mn":4.83,"Zn":11.89,"CaBS":62.53,"MgBS":21.79,"KBS":9.15,"NaBS":1.09,"SolCa":0.89,"SolMg":1.13,"SolK":0.95,"SolNa":0.41}},"Morpung Ave":{"Apr 2024":{"pH":8.4,"EC":0.13,"OC":0.47,"CEC":7.72,"NO3":16,"P":57,"S":5.5,"B":0.96,"Fe":12.2,"Cu":6.27,"Mn":2.69,"Zn":4.76,"CaBS":75.09,"MgBS":12.45,"KBS":7.92,"NaBS":0.88,"SolCa":2.74,"SolMg":1.01,"SolK":0.77,"SolNa":0.9},"Aug 2024":{"pH":8.2,"EC":0.14,"OC":0.6,"CEC":8.51,"NO3":13,"P":80,"S":10.6,"B":0.85,"Fe":16.3,"Cu":7.52,"Mn":2.76,"Zn":4.56,"CaBS":76.77,"MgBS":11.05,"KBS":7.4,"NaBS":1.03,"SolCa":4.17,"SolMg":1.21,"SolK":1.28,"SolNa":1.19},"Feb 2025":{"pH":7.7,"EC":0.14,"OC":0.57,"CEC":8.19,"NO3":4,"P":65,"S":2.5,"B":0.81,"Fe":20.6,"Cu":13.12,"Mn":6.04,"Zn":7,"CaBS":73.41,"MgBS":13.06,"KBS":8.24,"NaBS":1.06,"SolCa":1.68,"SolMg":0.76,"SolK":0.75,"SolNa":0.74},"Feb 2026":{"pH":8.0,"EC":0.14,"OC":0.53,"CEC":9.43,"NO3":7,"P":95,"S":7.6,"B":0.94,"Fe":20.9,"Cu":11.98,"Mn":4.62,"Zn":6.25,"CaBS":77.44,"MgBS":9.74,"KBS":8.31,"NaBS":0.72,"SolCa":2.35,"SolMg":1.26,"SolK":1.06,"SolNa":1.0}}};
+
+const CC=['#3fb950','#58a6ff','#d29922','#f85149','#bc8cff','#39d0d8','#e3b341','#da3633','#8b949e','#79c0ff'];
+const LB=['Apr 2024','Aug 2024','Feb 2025','Mar 2025','Feb 2026'];
+
+function mkC(id,p,lo,hi){const ctx=document.getElementById(id);if(!ctx)return;const ds=[];let i=0;Object.entries(TD).forEach(([b,d])=>{const data=LB.map(l=>d[l]?.[p]??null);if(data.some(v=>v!==null)){ds.push({label:b,data,borderColor:CC[i%CC.length],backgroundColor:CC[i%CC.length]+'33',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:.3,spanGaps:true})}i++});if(lo!=null&&hi!=null){ds.push({label:'Ideal Range',data:LB.map(()=>hi),borderColor:'rgba(63,185,80,0.3)',backgroundColor:'rgba(63,185,80,0.06)',borderWidth:1,borderDash:[4,4],pointRadius:0,fill:'+1',order:10});ds.push({label:'_lo',data:LB.map(()=>lo),borderColor:'rgba(63,185,80,0.3)',backgroundColor:'transparent',borderWidth:1,borderDash:[4,4],pointRadius:0,order:10})}new Chart(ctx,{type:'line',data:{labels:LB,datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8b949e',font:{size:10,family:'DM Sans'},boxWidth:12,filter:i=>!i.text.startsWith('_')}}},scales:{x:{ticks:{color:'#8b949e',font:{size:10}},grid:{color:'rgba(48,54,61,0.5)'}},y:{ticks:{color:'#8b949e',font:{size:10}},grid:{color:'rgba(48,54,61,0.5)'}}}}})}
+
+mkC('chart-ph','pH',6,7.5);mkC('chart-ec','EC',0.2,0.6);mkC('chart-oc','OC',2,5);mkC('chart-cec','CEC',null,null);
+mkC('chart-s','S',20,40);mkC('chart-fe','Fe',40,200);mkC('chart-mn','Mn',20,50);mkC('chart-b','B',1,3);mkC('chart-cu','Cu',2,7);mkC('chart-zn','Zn',5,10);
+mkC('chart-ca-bs','CaBS',60,70);mkC('chart-mg-bs','MgBS',12,18);mkC('chart-k-bs','KBS',4,7);mkC('chart-na-bs','NaBS',0.5,1.5);
+mkC('chart-no3','NO3',10,20);mkC('chart-p','P',40,60);
+mkC('chart-sol-ca','SolCa',3.05,8.91);mkC('chart-sol-mg','SolMg',1.8,4.4);mkC('chart-sol-k','SolK',0.76,2.2);mkC('chart-sol-na','SolNa',0.8,3.2);
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')})});
+</script>
+
+</body>
+</html>
